@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Two-player split-screen speed round on Newton's laws.">
+<title>Newton's Laws Duel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700;800&family=Shantell+Sans:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE classroom game, two players racing on one screen
+   IDEA a face-off scoreboard: two paper cards on the evergreen night of the Free Body Speed Round
+   PICTURE each side's scenario drawing, drawn large between prompt and answer buttons
+   COLOUR evergreen night ground, paper cards, red player vs blue player, gold for the clock
+   TYPE Shantell Sans display + Atkinson Hyperlegible Next text
+   LAYOUT laptop/projector: two halves side by side under a clock bar; portrait tablet: stacked, top half flipped for face-to-face play */
+:root{--bg:#121D19;--bg2:#1A2A23;--bg3:#23372E;--line:#2F473C;--snow:#F4F2EC;--snow2:#AFC2B7;
+  --paper:#FFFDF8;--paper2:#F2ECE1;--paper3:#E3D9C9;--ink:#2A2421;--ink2:#6A5E55;--frost:#ECF3F5;
+  --p1:#D23C4B;--p2:#2C7BE5;--gold:#F2C552;--good:#1D8548;--goodbg:#E1F3E7;--bad:#C2303B;--badbg:#FBE3E2;
+  --display:"Shantell Sans","Comic Sans MS",Verdana,serif;--body:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,serif;color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(110% 80% at 50% 0%,var(--bg3) 0%,var(--bg) 65%) fixed,var(--bg);color:var(--snow);font-family:var(--body);font-size:17px;line-height:1.35;overflow:hidden;-webkit-tap-highlight-color:transparent;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.app{height:100%;display:flex;flex-direction:column;gap:clamp(8px,1.2vh,14px);padding-block:clamp(8px,1.4vh,16px)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+.top h1{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(18px,2.2vw,32px);line-height:1.05}
+.clock{font-family:var(--display);font-weight:800;font-size:clamp(30px,3.6vw,54px);line-height:1;background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:4px 20px;font-variant-numeric:tabular-nums;color:var(--gold);min-width:3.2ch;text-align:center}
+.clock.low{animation:beat 1s ease-in-out infinite;border-color:var(--gold)}
+@keyframes beat{50%{transform:scale(1.07)}}
+.tools{justify-self:end;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hb{background:transparent;border:2px solid var(--line);border-radius:12px;padding:6px 12px;min-height:44px;font-weight:700;cursor:pointer;color:var(--snow2)}
+.hb:hover{border-color:var(--snow2);color:var(--snow)}
+.arena{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(10px,1.4vw,18px);position:relative}
+.side{background:var(--paper);color:var(--ink);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;min-height:0;position:relative;box-shadow:0 8px 0 rgba(0,0,0,.3);border-top:10px solid var(--pc)}
+.band{display:flex;align-items:center;gap:10px;padding:8px clamp(12px,1.6vw,20px);background:color-mix(in srgb,var(--pc) 12%,var(--paper))}
+.nm{font-family:var(--display);font-weight:800;font-size:clamp(18px,1.7vw,26px);color:var(--pc);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stk{font-weight:800;font-size:14px;color:var(--ink2);white-space:nowrap}
+.stk.hot{color:#9A6A00;background:#FFF1C9;border-radius:999px;padding:3px 10px}
+.sc{font-family:var(--display);font-weight:800;font-size:clamp(28px,2.8vw,42px);line-height:1;font-variant-numeric:tabular-nums}
+.sc.bump{animation:bump .45s ease}
+@keyframes bump{40%{transform:scale(1.18)}}
+.qb{flex:1;min-height:0;display:flex;flex-direction:column;gap:clamp(6px,1vh,10px);padding:clamp(10px,1.4vh,16px) clamp(12px,1.6vw,20px) clamp(12px,1.6vh,18px);overflow:auto}
+.meta{display:flex;align-items:center;gap:10px}
+.tag{font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px;background:var(--ink);color:var(--paper)}
+.qn{color:var(--ink2);font-weight:700;font-size:14px}
+.prompt{margin:0;font-size:clamp(17px,1.55vw,24px);font-weight:700;line-height:1.28;text-wrap:pretty}
+.fig{flex:1;min-height:110px;position:relative;background:var(--frost);border:2px solid #DCE7EB;border-radius:14px;overflow:hidden}
+.fig svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
+.lb{font-family:var(--body);font-weight:800;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.lbd{font-family:var(--body);font-weight:800}
+.pop{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:rgba(225,243,231,.78);font-family:var(--display);font-weight:800;font-size:clamp(44px,5vw,80px);color:var(--good);animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.fbk{position:absolute;left:0;right:0;bottom:0;background:var(--badbg);border-top:3px solid var(--bad);padding:8px 12px 10px;font-size:clamp(14px,1.2vw,17px);line-height:1.3}
+.fbk b{font-family:var(--display);color:var(--bad);margin-right:6px}
+.fbk i{display:block;height:5px;border-radius:3px;background:var(--bad);margin-top:6px;animation:drain 2.4s linear forwards}
+@keyframes drain{from{width:100%}to{width:0}}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ob{min-height:clamp(48px,7.2vh,70px);border:3px solid var(--paper3);background:var(--paper2);border-radius:12px;font-weight:800;font-size:clamp(15px,1.3vw,19px);line-height:1.15;text-align:left;padding:6px 10px;display:flex;gap:10px;align-items:center;cursor:pointer;color:var(--ink)}
+.ob small{display:block;font-weight:700;font-size:.8em;color:var(--ink2)}
+.ob:hover:not(:disabled){border-color:var(--pc)}
+.ob:disabled{cursor:default}
+.ob.ok{background:var(--goodbg);border-color:var(--good)}
+.ob.no{background:var(--badbg);border-color:var(--bad)}
+.k{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--paper);border:2px solid var(--paper3);font-size:15px;color:var(--ink2)}
+.three .ob{flex-direction:column;align-items:flex-start;gap:4px}
+.cover{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(12,20,17,.62);border-radius:18px;overflow:auto}
+.card{background:var(--paper);color:var(--ink);border-radius:20px;padding:clamp(16px,2.4vw,28px);width:min(760px,100%);max-height:100%;overflow:auto;box-shadow:0 10px 0 rgba(0,0,0,.3)}
+.card h2{margin:0 0 6px;font-family:var(--display);font-weight:800;font-size:clamp(30px,3.6vw,50px);line-height:1.05}
+.card p{margin:0 0 12px;color:var(--ink2)}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.names label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:14px}
+.names input{font:inherit;font-size:20px;font-weight:800;padding:10px 12px;border-radius:12px;border:3px solid var(--pc);background:#fff;color:var(--ink);width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.row>span{font-weight:800;font-size:15px;min-width:7.5em}
+.chip{background:var(--paper2);border:3px solid transparent;border-radius:999px;padding:8px 14px;min-height:44px;font-weight:800;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.big{display:block;width:100%;margin-top:6px;border:0;border-radius:16px;padding:14px;min-height:64px;font-family:var(--display);font-weight:800;font-size:clamp(24px,2.4vw,32px);background:var(--good);color:#fff;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.big.alt{background:var(--paper2);color:var(--ink);box-shadow:0 5px 0 var(--paper3)}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hint{font-size:14px;margin:10px 0 0!important}
+.count{font-family:var(--display);font-weight:800;font-size:clamp(90px,14vw,200px);color:var(--gold);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 14px}
+.res>div{border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--pc) 10%,var(--paper));border-top:6px solid var(--pc)}
+.res h3{margin:0;font-family:var(--display);color:var(--pc);font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.res .pts{font-family:var(--display);font-weight:800;font-size:clamp(40px,4.4vw,60px);line-height:1}
+.res .st{font-weight:700;font-size:15px;color:var(--ink2);margin:2px 0 8px}
+.res ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.res li{background:#fff;border-radius:10px;padding:6px 9px}
+.res li b{color:var(--good)}
+@media (max-width:760px),(orientation:portrait) and (pointer:coarse){
+  .arena{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  .prompt{font-size:16px}
+  .ob{min-height:44px;font-size:14px}
+  .fig{min-height:80px}
+  .hb{min-height:40px;padding:4px 10px;font-size:14px}
+  .fbk{font-size:13px;padding:6px 10px 8px}
+}
+@media (orientation:portrait) and (pointer:coarse){.p0{transform:rotate(180deg)}}
+@media (pointer:coarse){.k{display:none}}
+@media (max-width:560px){.top h1{display:none}.top{grid-template-columns:auto minmax(0,1fr)}.names,.res,.btns{grid-template-columns:minmax(0,1fr)}.opts.three{grid-template-columns:minmax(0,1fr)}.three .ob{flex-direction:row}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="top">
+    <h1>Newton's Laws Duel</h1>
+    <div class="clock" id="clock" aria-live="off">90</div>
+    <div class="tools">
+      <button class="hb" id="pauseB" hidden>Pause</button>
+      <button class="hb" id="newB">New game</button>
+      <button class="hb" id="sndB" aria-pressed="true">Sound on</button>
+    </div>
+  </header>
+  <main class="arena" id="arena"></main>
+</div>
+
+<script>
+{
+const INK='#2A2421',RED='#D23C4B',BLU='#2C7BE5',WOOD='#B07A45',GRD='#7C6F64',TEAL='#3A9C8F';
+const f1=n=>Math.round(n*10)/10;
+const T=(x,y,s,c=INK,z=14,a='middle',cl='lb')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" text-anchor="${a}" class="${cl}">${s}</text>`;
+const AR=(x1,y1,x2,y2,c=RED,w=5)=>{const a=Math.atan2(y2-y1,x2-x1),h=14,bx=x2-h*Math.cos(a),by=y2-h*Math.sin(a),px=-Math.sin(a)*8,py=Math.cos(a)*8;
+  return `<line x1="${x1}" y1="${y1}" x2="${f1(bx)}" y2="${f1(by)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${x2},${y2} ${f1(bx+px)},${f1(by+py)} ${f1(bx-px)},${f1(by-py)}" fill="${c}"/>`};
+const GR=(y=150)=>`<rect x="0" y="${y}" width="320" height="${200-y}" fill="#E7DCCB"/><line x1="0" y1="${y}" x2="320" y2="${y}" stroke="${GRD}" stroke-width="3"/>`;
+const ICE=(y=140)=>`<rect x="0" y="${y}" width="320" height="${200-y}" fill="#D7EEF7"/><line x1="0" y1="${y}" x2="320" y2="${y}" stroke="#8FC1D6" stroke-width="3"/>`;
+const WATER=(y=115,x=0)=>`<rect x="${x}" y="${y}" width="${320-x}" height="${200-y}" fill="#9FD0EC"/><path d="M${x} ${y}q10 -5 20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0t20 0" fill="none" stroke="#5FA8D3" stroke-width="3"/>`;
+const FIG=(x,y,c,o={})=>{const r=o.r||0,a=o.a||[[-14,-30],[14,-30]],l=o.l||[[-10,0],[10,0]];
+  return `<g transform="translate(${x} ${y}) rotate(${r})" stroke="${c}" stroke-width="6" stroke-linecap="round" fill="none"><line x1="0" y1="-50" x2="0" y2="-24"/>${a.map(p=>`<line x1="0" y1="-46" x2="${p[0]}" y2="${p[1]}"/>`).join('')}${l.map(p=>`<line x1="0" y1="-24" x2="${p[0]}" y2="${p[1]}"/>`).join('')}<circle cx="0" cy="-61" r="10" fill="${c}" stroke="none"/></g>`};
+const WH=(x,y,r=12)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x}" cy="${y}" r="${r*.38}" fill="#C9C2B8"/>`;
+const CAR=(x,y,c)=>`<rect x="${x-56}" y="${y-36}" width="112" height="24" rx="9" fill="${c}"/><path d="M${x-30} ${y-35}L${x-17} ${y-56}H${x+18}L${x+33} ${y-35}Z" fill="${c}"/><path d="M${x-24} ${y-37}L${x-14} ${y-52}H${x-2}V${y-37}ZM${x+4} ${y-37}V${y-52}H${x+15}L${x+26} ${y-37}Z" fill="#DCEBF2"/>${WH(x-32,y-12)}${WH(x+32,y-12)}`;
+const CART=(x,y,full)=>`${full?`<rect x="${x-24}" y="${y-60}" width="15" height="16" fill="${RED}"/><rect x="${x-8}" y="${y-66}" width="16" height="22" fill="${TEAL}"/><rect x="${x+9}" y="${y-58}" width="14" height="14" fill="#F2C552"/>`:''}<path d="M${x-30} ${y-46}H${x+30}L${x+22} ${y-18}H${x-22}Z" fill="${full?'#F2ECE1':'none'}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M${x-30} ${y-46}L${x-42} ${y-56}M${x-22} ${y-12}H${x+22}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>${WH(x-16,y-6,5)}${WH(x+16,y-6,5)}`;
+const BOX=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#F6D9A8" stroke="#8A5A2B" stroke-width="3"/>`;
+const ART={
+ brake:()=>GR()+`<path d="M18 146H92M18 140H86" stroke="${INK}" stroke-width="4" opacity=".45"/>`+CAR(160,150,TEAL)+`<circle cx="177" cy="107" r="7" fill="${INK}"/>`+AR(192,82,256,82)+T(224,70,'keeps moving',RED,13)+T(56,112,'BRAKE!',INK,18),
+ cloth:()=>GR(160)+`<rect x="70" y="110" width="200" height="10" fill="${WOOD}"/><rect x="85" y="120" width="10" height="40" fill="${WOOD}"/><rect x="245" y="120" width="10" height="40" fill="${WOOD}"/><path d="M40 104H232V110H54L36 146Z" fill="${RED}"/><ellipse cx="140" cy="101" rx="24" ry="4" fill="#fff" stroke="${INK}" stroke-width="2"/><rect x="192" y="86" width="18" height="16" rx="3" fill="#fff" stroke="${INK}" stroke-width="2"/>`+AR(60,128,12,128)+T(40,182,'quick yank',RED,13)+T(170,70,'dishes stay put',INK,14),
+ puck:()=>ICE(110)+`<rect x="296" y="72" width="24" height="44" fill="#fff" stroke="#8FC1D6" stroke-width="3"/><path d="M96 116H138M106 122H140M96 128H138" stroke="#8FC1D6" stroke-width="3"/><ellipse cx="170" cy="126" rx="24" ry="8" fill="#000"/><ellipse cx="170" cy="121" rx="24" ry="8" fill="#3A3330"/>`+AR(196,92,262,92,BLU)+T(229,80,'same speed',BLU,13)+T(160,168,'smooth ice: almost no friction','#3B6E86',13),
+ coin:()=>GR(160)+`<path d="M122 100H198L188 160H132Z" fill="#F2ECE1" stroke="${INK}" stroke-width="3"/><line x1="160" y1="102" x2="160" y2="142" stroke="${BLU}" stroke-width="3" stroke-dasharray="5 5"/><rect x="100" y="92" width="130" height="8" rx="2" fill="${RED}"/><ellipse cx="160" cy="86" rx="13" ry="5" fill="#F2C552" stroke="#B48A1E" stroke-width="2"/>`+AR(290,96,236,96,INK)+T(262,82,'flick',INK,13),
+ probe:()=>`<rect x="-20" y="-20" width="360" height="240" fill="#1B2340"/>`+[[30,30],[80,150],[120,40],[250,30],[290,140],[60,90],[210,160],[300,70],[150,130],[20,160]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.8" fill="#fff"/>`).join('')+`<line x1="30" y1="90" x2="134" y2="90" stroke="#AFC2B7" stroke-width="3" stroke-dasharray="6 7"/><rect x="140" y="84" width="34" height="12" fill="#3E8FD6" stroke="#9CC7DA"/><rect x="206" y="84" width="34" height="12" fill="#3E8FD6" stroke="#9CC7DA"/><rect x="174" y="76" width="32" height="28" rx="4" fill="#D9D2C5"/><path d="M190 76V64M182 62h16" stroke="#D9D2C5" stroke-width="3"/>`+AR(250,90,302,90,'#F2C552')+T(190,146,'engines off',"#F4F2EC",14,'middle','lbd'),
+ bike:()=>GR()+`<rect x="200" y="128" width="44" height="22" fill="#B9B0A4" stroke="${GRD}" stroke-width="2"/><circle cx="140" cy="130" r="20" fill="none" stroke="${INK}" stroke-width="4"/><circle cx="188" cy="130" r="20" fill="none" stroke="${INK}" stroke-width="4"/><path d="M140 130L160 110L188 130M160 110L180 106L188 130M180 106L184 96" fill="none" stroke="${RED}" stroke-width="4" stroke-linejoin="round"/>`+FIG(212,96,BLU,{r:64,a:[[-10,-80],[10,-80]],l:[[-8,4],[8,4]]})+AR(244,34,304,34)+T(312,22,'rider keeps going',RED,13,'end'),
+ carts:()=>`<line x1="0" y1="82" x2="320" y2="82" stroke="${GRD}" stroke-width="3"/>`+GR(168)+CART(110,82,0)+CART(110,168,1)+AR(26,54,66,54)+T(46,40,'push',RED,12)+AR(26,140,66,140)+T(46,126,'push',RED,12)+AR(150,54,296,54,BLU)+T(222,42,'big a',BLU,13)+AR(150,140,196,140,BLU)+T(222,128,'small a',BLU,13),
+ kick:()=>GR()+`<line x1="160" y1="20" x2="160" y2="146" stroke="#C9D7DC" stroke-width="2" stroke-dasharray="5 6"/>`+[80,224].map(x=>`<circle cx="${x}" cy="134" r="16" fill="#fff" stroke="${INK}" stroke-width="3"/><polygon points="${x},127 ${x+6},132 ${x+4},139 ${x-4},139 ${x-6},132" fill="${INK}"/>`).join('')+AR(40,134,62,134)+AR(70,100,100,100,BLU)+AR(150,134,206,134,RED,7)+AR(212,100,300,100,BLU)+T(80,176,'tap',INK,13)+T(224,176,'big kick',INK,13),
+ truck:()=>`<line x1="0" y1="82" x2="320" y2="82" stroke="${GRD}" stroke-width="3"/>`+GR(168)+`<rect x="70" y="30" width="94" height="40" rx="3" fill="#E3D9C9" stroke="${INK}" stroke-width="2"/><rect x="164" y="40" width="30" height="30" rx="4" fill="${RED}"/><rect x="176" y="44" width="14" height="10" fill="#DCEBF2"/>`+WH(90,70,11)+WH(116,70,11)+WH(178,70,11)+CAR(120,168,TEAL)+AR(204,50,300,50,RED,7)+T(252,36,'big F',RED,13)+AR(184,140,228,140)+T(206,126,'small F',RED,13)+T(254,74,'same a',BLU,13)+T(270,162,'same a',BLU,13),
+ balls:()=>GR()+`<circle cx="66" cy="143" r="7" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="232" cy="128" r="22" fill="#3B3355"/><circle cx="226" cy="120" r="3" fill="#7C7393"/><circle cx="236" cy="118" r="3" fill="#7C7393"/><circle cx="232" cy="127" r="3" fill="#7C7393"/>`+AR(24,143,56,143)+AR(178,128,207,128)+AR(66,112,150,112,BLU)+AR(226,90,246,90,BLU)+T(66,176,'golf ball',INK,13)+T(232,176,'bowling ball',INK,13),
+ boxes:()=>`<line x1="0" y1="82" x2="320" y2="82" stroke="${GRD}" stroke-width="3"/>`+GR(168)+BOX(96,42,50,40)+BOX(96,128,50,40)+AR(52,62,94,62)+T(72,50,'20 N',RED,13)+AR(12,148,94,148)+T(52,136,'40 N',RED,13)+AR(160,62,204,62,BLU)+T(182,50,'a',BLU,14)+AR(160,148,248,148,BLU)+T(204,136,'2 × a',BLU,14),
+ rocket:()=>`<path d="M118 112L102 136H118ZM142 112L158 136H142Z" fill="${RED}"/><path d="M130 18C146 36 148 62 148 116H112C112 62 114 36 130 18Z" fill="#F4F2EC" stroke="${INK}" stroke-width="3"/><circle cx="130" cy="64" r="9" fill="${BLU}" stroke="${INK}" stroke-width="2"/><path d="M116 118Q130 182 144 118Z" fill="#F2C552"/><path d="M122 118Q130 156 138 118Z" fill="#E8742B"/>`+AR(80,112,80,166)+T(72,142,'on gas',RED,13,'end')+AR(184,112,184,46,BLU)+T(194,84,'on rocket',BLU,13,'start'),
+ swim:()=>WATER(60,34)+`<rect x="0" y="0" width="34" height="200" fill="#CFE3EA"/><path d="M0 40H34M0 80H34M0 120H34M0 160H34M17 0V200" stroke="#A9C7D2" stroke-width="2"/>`+FIG(38,112,RED,{r:90,a:[[-6,-88],[6,-88]],l:[[-7,0],[7,0]]})+AR(84,80,38,80)+T(90,84,'on wall',RED,13,'start')+AR(120,146,200,146,BLU)+T(206,151,'on swimmer',BLU,13,'start'),
+ balloon:()=>`<ellipse cx="196" cy="84" rx="46" ry="34" fill="${RED}"/><ellipse cx="210" cy="70" rx="12" ry="7" fill="#fff" opacity=".45"/><path d="M152 84L138 76V92Z" fill="#A92633"/><circle cx="118" cy="80" r="6" fill="none" stroke="#8FC1D6" stroke-width="3"/><circle cx="100" cy="90" r="5" fill="none" stroke="#8FC1D6" stroke-width="3"/><circle cx="86" cy="78" r="4" fill="none" stroke="#8FC1D6" stroke-width="3"/>`+AR(130,130,62,130)+T(96,152,'on air',RED,13)+AR(200,136,286,136,BLU)+T(243,158,'on balloon',BLU,13),
+ skate:()=>ICE(150)+FIG(138,150,RED,{r:-6,a:[[20,-44],[20,-38]],l:[[-14,0],[8,0]]})+FIG(182,150,BLU,{r:6,a:[[-20,-44],[-20,-38]],l:[[-8,0],[14,0]]})+AR(176,52,250,52,RED)+T(213,40,'on B',RED,13)+AR(144,52,70,52,BLU)+T(107,40,'on A',BLU,13)+T(132,176,'A',INK,15)+T(188,176,'B',INK,15),
+ boat:()=>WATER(122)+`<rect x="238" y="96" width="82" height="14" fill="${WOOD}"/><rect x="250" y="110" width="9" height="80" fill="#8A5A2B"/><rect x="300" y="110" width="9" height="80" fill="#8A5A2B"/><path d="M36 112H170L154 138H54Z" fill="#D99A63" stroke="${INK}" stroke-width="3"/>`+FIG(204,92,RED,{r:22,a:[[14,-70],[22,-60]],l:[[-16,2],[-4,8]]})+AR(116,160,48,160,BLU)+T(82,182,'on boat',BLU,13)+AR(232,32,296,32)+T(264,20,'on you',RED,13),
+ row:()=>WATER(116)+`<path d="M70 110H232L216 134H86Z" fill="#D99A63" stroke="${INK}" stroke-width="3"/>`+FIG(152,108,RED,{a:[[-26,-40],[-26,-36]],l:[[14,-6],[22,0]]})+`<line x1="130" y1="68" x2="60" y2="150" stroke="#8A5A2B" stroke-width="5" stroke-linecap="round"/><ellipse cx="57" cy="153" rx="12" ry="5" fill="#8A5A2B" transform="rotate(-50 57 153)"/>`+AR(46,168,6,168)+T(70,188,'on water',RED,13)+AR(240,80,302,80,BLU)+T(271,68,'on boat',BLU,13),
+ walk:()=>GR()+FIG(160,150,TEAL,{a:[[-16,-30],[14,-34]],l:[[-18,0],[16,0]]})+AR(140,164,88,164)+T(114,186,'on ground',RED,13)+AR(172,164,226,164,BLU)+T(200,186,'on foot',BLU,13),
+ hammer:()=>`<rect x="80" y="122" width="160" height="70" fill="${WOOD}"/><path d="M90 140H230M96 160H222M88 178H236" stroke="#8A5A2B" stroke-width="2"/><rect x="157" y="94" width="6" height="34" fill="#8E8E8E"/><rect x="150" y="90" width="20" height="5" fill="#8E8E8E"/><rect x="130" y="52" width="60" height="28" rx="4" fill="#5F5F66"/><rect x="186" y="60" width="110" height="11" rx="4" fill="${WOOD}"/>`+AR(112,72,112,116)+T(104,100,'on nail',RED,13,'end')+AR(212,120,212,82,BLU)+T(222,104,'on hammer',BLU,13,'start'),
+ book:()=>GR(176)+`<rect x="60" y="120" width="200" height="10" fill="${WOOD}"/><rect x="74" y="130" width="10" height="46" fill="${WOOD}"/><rect x="236" y="130" width="10" height="46" fill="${WOOD}"/><rect x="126" y="98" width="68" height="22" rx="3" fill="${TEAL}"/><rect x="126" y="98" width="68" height="5" fill="#fff" opacity=".5"/>`+AR(160,62,160,108)+T(168,72,'Earth pulls book',RED,13,'start'),
+ bat:()=>`<rect x="34" y="84" width="150" height="16" rx="8" fill="${WOOD}" transform="rotate(-6 110 92)"/><rect x="34" y="86" width="40" height="12" rx="5" fill="#5F5F66" transform="rotate(-6 110 92)"/><circle cx="200" cy="84" r="13" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M193 74q5 10 0 20M207 74q-5 10 0 20" fill="none" stroke="${RED}" stroke-width="2"/>`+AR(224,54,298,54)+T(261,42,'on ball',RED,13)+AR(176,134,106,134,BLU)+T(141,156,'on bat',BLU,13),
+ wall:()=>GR()+`<rect x="250" y="16" width="56" height="134" fill="#D5CCBF"/><path d="M250 40H306M250 66H306M250 92H306M250 118H306M278 16V40M264 40V66M292 40V66M278 66V92M264 92V118M292 92V118M278 118V150" stroke="#B4A796" stroke-width="2"/>`+FIG(198,150,TEAL,{r:18,a:[[36,-44],[36,-40]],l:[[-16,0],[6,0]]})+AR(206,54,248,54)+T(220,40,'on wall',RED,13)+AR(196,90,146,90,BLU)+T(160,78,'on you',BLU,13)
+};
+const LAWS=[
+ {k:'brake',l:0,p:'A car brakes hard. The passenger lurches forward.',w:'Inertia: the passenger keeps moving forward until the seatbelt pushes back.'},
+ {k:'cloth',l:0,p:'A magician yanks the tablecloth out. The dishes barely move.',w:'Inertia: the dishes are at rest and stay at rest; the quick pull barely acts on them.'},
+ {k:'puck',l:0,p:'A hockey puck glides across smooth ice at a steady speed.',w:'With almost no friction there is no net force, so the puck keeps the same velocity.'},
+ {k:'coin',l:0,p:'Flick the card away and the coin drops straight into the cup.',w:'Inertia: the coin stays at rest as the card shoots out, then gravity pulls it down.'},
+ {k:'probe',l:0,p:'A space probe keeps coasting through space with its engines off.',w:'No net force, so it keeps moving at constant velocity.'},
+ {k:'bike',l:0,p:'A bike hits a curb and stops. The rider flies over the handlebars.',w:'The curb stops the bike, but the rider keeps moving forward (inertia).'},
+ {k:'carts',l:1,p:'The same push makes an empty cart speed up faster than a full one.',w:'a = F ÷ m: same force, more mass, less acceleration.'},
+ {k:'kick',l:1,p:'A harder kick makes the soccer ball speed up more.',w:'a = F ÷ m: more force on the same mass gives more acceleration.'},
+ {k:'truck',l:1,p:'A loaded truck needs a much bigger engine force than a car to speed up at the same rate.',w:'F = m × a: more mass needs more force for the same acceleration.'},
+ {k:'balls',l:1,p:'The same push sends a golf ball zooming but barely moves a bowling ball.',w:'Same force, very different masses, so very different accelerations (F = ma).'},
+ {k:'boxes',l:1,p:'Two identical boxes: the one pushed with 40 N speeds up twice as fast as the one pushed with 20 N.',w:'With the same mass, acceleration grows with net force.'},
+ {k:'rocket',l:2,p:'A rocket blasts hot gas downward and lifts off.',w:'Rocket pushes gas down; gas pushes rocket up. Equal and opposite.'},
+ {k:'swim',l:2,p:'A swimmer pushes off the pool wall to start a lap.',w:'Feet push the wall back; the wall pushes the swimmer forward.'},
+ {k:'balloon',l:2,p:'Let go of a blown-up balloon and it zooms across the room.',w:'The balloon pushes air out the back; the air pushes the balloon forward.'},
+ {k:'skate',l:2,p:'Two skaters push on each other and both glide apart.',w:'Each pushes the other with equal force in opposite directions.'},
+ {k:'boat',l:2,p:'You jump from a small boat to the dock, and the boat drifts backward.',w:'You push the boat back; the boat pushes you forward.'},
+ {k:'row',l:2,p:'Rowers pull the oars and the boat moves forward.',w:'Oars push water backward; water pushes the oars and boat forward.'},
+ {k:'walk',l:2,p:'Your foot pushes back on the ground and you move forward.',w:'Foot pushes ground back; ground pushes foot forward.'}
+];
+const PAIRS=[
+ {k:'swim',a:"Swimmer's feet push the wall backward.",c:'Wall pushes the swimmer forward',d:['Water pushes the swimmer backward','Earth pulls the swimmer down','Swimmer pushes the water forward']},
+ {k:'rocket',a:'Rocket pushes exhaust gas down.',c:'Gas pushes the rocket up',d:['Earth pulls the rocket down','Air pushes the rocket down','Rocket pushes the launch pad down']},
+ {k:'walk',a:'Foot pushes the ground backward.',c:'Ground pushes the foot forward',d:['Ground pushes the foot up','Earth pulls you down','Air pushes you backward']},
+ {k:'hammer',a:'Hammer pushes the nail down.',c:'Nail pushes the hammer up',d:['Wood pushes the nail up','Earth pulls the hammer down','Hand pushes the hammer down']},
+ {k:'book',a:'Earth pulls the book down.',c:'Book pulls Earth up',d:['Table pushes the book up','Book pushes the table down','Air pushes the book up'],w:'The table balances gravity, but it is not the pair. A pair swaps the two objects: Earth pulls book, book pulls Earth.'},
+ {k:'bat',a:'Bat pushes the baseball forward.',c:'Ball pushes the bat backward',d:['Air pushes the ball backward','Batter pushes the bat forward','Earth pulls the ball down']},
+ {k:'row',a:'Oar pushes the water backward.',c:'Water pushes the oar forward',d:['Water pushes the boat up','Rower pulls the oar backward','Boat pushes the water down']},
+ {k:'balloon',a:'Balloon pushes air out the back.',c:'Air pushes the balloon forward',d:['Air pushes the balloon backward','Earth pulls the balloon down','Room air pushes the balloon up']},
+ {k:'skate',a:'Skater A pushes Skater B to the right.',c:'B pushes A to the left',d:['B pushes A to the right','Ice pushes A to the left','A pushes the ice to the left']},
+ {k:'wall',a:'You push on a wall with 50 N.',c:'Wall pushes you with 50 N',d:['Wall pushes you with 0 N','Wall pushes you with 25 N','Floor pushes you with 50 N'],w:'Pair forces are always equal in size: you push the wall 50 N, it pushes you 50 N.'}
+];
+const LAWOPT=[{m:'1st Law',s:'Inertia'},{m:'2nd Law',s:'F = ma'},{m:'3rd Law',s:'Action–reaction'}];
+const TYPES={law:'Which law?',calc:'F = ma',pair:'Force pair',fbd:'Read the FBD'};
+const mk=seed=>{let s=(seed%2147483646)+1;return()=>(s=s*16807%2147483647)/2147483647};
+const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(a,r)=>a[Math.floor(r()*a.length)];
+const fmt=n=>String(+n.toFixed(2));
+const svg=(b,h=180)=>`<svg viewBox="0 0 320 ${h}" role="img">${b}</svg>`;
+function calcArt(name,mL,aL,FL){return svg(GR()+BOX(110,90,90,60)+T(155,115,name,'#6B4220',15)+T(155,138,mL,'#6B4220',15)+AR(202,120,296,120)+T(249,108,FL,RED,15)+AR(120,70,200,70,BLU)+T(160,58,aL,BLU,15))}
+function genCalc(r){
+  const m=pick([2,3,4,5,6,8,10,12,15,20,25,40,50],r),a=pick([2,3,4,5,6,8,10],r),F=m*a,o=pick(['sled','cart','wagon','box','skateboard','go-kart'],r),kind=Math.floor(r()*3);
+  let p,ans,cand,u,w,art;
+  if(kind===0){p=`A ${m} kg ${o} accelerates at ${a} m/s². What is the net force on it?`;ans=F;u=' N';cand=[m+a,m/a,Math.abs(m-a),F+10];w=`F = m × a = ${m} × ${a} = ${F} N`;art=calcArt(o,`m = ${m} kg`,`a = ${a} m/s²`,'F = ?')}
+  else if(kind===1){p=`A net force of ${F} N acts on a ${m} kg ${o}. What is its acceleration?`;ans=a;u=' m/s²';cand=[F*m,F-m,m/F,F+m];w=`a = F ÷ m = ${F} ÷ ${m} = ${a} m/s²`;art=calcArt(o,`m = ${m} kg`,'a = ?',`F = ${F} N`)}
+  else{p=`A net force of ${F} N gives a ${o} an acceleration of ${a} m/s². What is its mass?`;ans=m;u=' kg';cand=[F*a,F-a,a/F,F+a];w=`m = F ÷ a = ${F} ÷ ${a} = ${m} kg`;art=calcArt(o,'m = ?',`a = ${a} m/s²`,`F = ${F} N`)}
+  const seen=new Set([fmt(ans)]),ds=[];
+  for(const c of cand.concat([ans*2,ans*3,ans+1,ans+5])){const s=fmt(c);if(c>0&&!seen.has(s)&&ds.length<3){seen.add(s);ds.push(s)}}
+  const ops=shuf([{t:fmt(ans)+u,ok:1},...ds.map(d=>({t:d+u}))],r);
+  return {t:'calc',p,art,o:ops.map(x=>({m:x.t})),ans:ops.findIndex(x=>x.ok),w};
+}
+function genFbd(r){
+  const vert=r()<.3,cs=Math.floor(r()*3),vals=[10,20,30,40,50,60,80,100];
+  let F=[],dir,w;
+  if(!vert){const V=pick([50,100,200],r);let a=pick(vals,r),b=pick(vals.filter(v=>v!==a),r);
+    if(cs===0)b=a;else if(cs===1&&a<b)[a,b]=[b,a];else if(cs===2&&a>b)[a,b]=[b,a];
+    if(cs&&r()<.2){if(cs===1)b=0;else a=0}
+    F=[{d:'r',v:a},{d:'l',v:b},{d:'u',v:V},{d:'dn',v:V}];dir=cs===0?0:cs===1?2:1;
+    w=cs===0?`Right ${a} N and left ${b} N balance: net force 0, so velocity stays the same.`:`Net force = ${Math.max(a,b)} − ${Math.min(a,b)} = ${Math.abs(a-b)} N ${cs===1?'right':'left'}, so it accelerates ${cs===1?'right':'left'}.`}
+  else{let u=pick(vals.concat([200,300]),r),d=pick([100,200,300,500],r);if(cs===0)u=d;else if(cs===1&&u<=d)u=d+pick([50,100],r);else if(cs===2&&u>=d)u=Math.max(0,d-pick([50,100,200],r));
+    F=[{d:'u',v:u},{d:'dn',v:d}].filter(f=>f.v>0);dir=cs===0?0:cs===1?1:2;
+    w=cs===0?`Up ${u} N and down ${d} N balance: net force 0, so velocity stays the same.`:`Net force = ${Math.max(u,d)} − ${Math.min(u,d)} = ${Math.abs(u-d)} N ${cs===1?'up':'down'}, so it accelerates ${cs===1?'up':'down'}.`}
+  const cx=160,cy=100,hw=25,maxH=Math.max(...F.filter(f=>f.d==='r'||f.d==='l').map(f=>f.v),1),maxV=Math.max(...F.filter(f=>f.d==='u'||f.d==='dn').map(f=>f.v),1);
+  let b=BOX(cx-hw,cy-hw,hw*2,hw*2);
+  for(const f of F){if(!f.v)continue;
+    if(f.d==='r'||f.d==='l'){const L=18+f.v/maxH*(vert?60:92),s=f.d==='r'?1:-1,x0=cx+s*hw,x1=x0+s*L;b+=AR(x0,cy,x1,cy,RED,6)+T((x0+x1)/2,cy-14,f.v+' N',RED,15)}
+    else{const L=vert?14+f.v/maxV*48:36,s=f.d==='dn'?1:-1,y0=cy+s*hw,y1=y0+s*L;b+=AR(cx,y0,cx,y1,BLU,6)+T(cx+12,(y0+y1)/2+5,f.v+' N',BLU,15,'start')}}
+  const o=vert?[{m:'Balanced',s:'At rest or constant velocity'},{m:'Accelerates up ↑'},{m:'Accelerates down ↓'},{m:'Accelerates right →'}]:[{m:'Balanced',s:'At rest or constant velocity'},{m:'Accelerates left ←'},{m:'Accelerates right →'},{m:'Accelerates down ↓'}];
+  return {t:'fbd',p:"Use the free-body diagram. What is the object's motion?",art:svg(b,200),o,ans:dir,w};
+}
+function buildSeq(seed,types){
+  const r=mk(seed),laws=shuf(LAWS,r),pairs=shuf(PAIRS,r),seq=[];let li=0,pi=0,order=[],last='';
+  for(let i=0;i<120;i++){
+    if(!order.length){order=shuf(types,r);if(order.length>1&&order[0]===last)order.push(order.shift())}
+    const t=order.shift();last=t;
+    if(t==='law'){const s=laws[li++%laws.length];seq.push({t,p:s.p,art:svg(ART[s.k]()),o:LAWOPT,ans:s.l,w:s.w})}
+    else if(t==='pair'){const s=pairs[pi++%pairs.length],ops=shuf([{m:s.c,ok:1},...s.d.map(m=>({m}))],r);
+      seq.push({t,p:`Action: ${s.a} What's the reaction force?`,art:svg(ART[s.k]()),o:ops,ans:ops.findIndex(x=>x.ok),w:s.w||`A pair swaps the objects: "A pushes B" pairs with "B pushes A", equal and opposite. Answer: ${s.c}.`})}
+    else if(t==='calc')seq.push(genCalc(r));
+    else seq.push(genFbd(r));
+  }
+  return seq;
+}
+
+/* ---------- game ---------- */
+const KEYS=[['1','2','3','4'],['7','8','9','0']];
+let cfg={names:['Player 1','Player 2'],len:90,types:{law:1,calc:1,pair:1,fbd:1},snd:1};
+try{const s=JSON.parse(localStorage.getItem('nld-cfg')||'null');if(s)cfg={...cfg,...s,types:{...cfg.types,...s.types}}}catch(e){}
+const save=()=>{try{localStorage.setItem('nld-cfg',JSON.stringify(cfg))}catch(e){}};
+let phase='setup',endAt=0,left=cfg.len*1000,P=[],tick=null;
+const $=id=>document.getElementById(id),arena=$('arena');
+arena.innerHTML=[0,1].map(i=>`<section class="side p${i}" id="s${i}" style="--pc:var(--p${i+1})"><div class="band"><b class="nm"></b><span class="stk"></span><span class="sc">0</span></div><div class="qb"><div class="meta"><span class="tag"></span><span class="qn"></span></div><p class="prompt"></p><div class="fig"><div class="sv"></div></div><div class="opts"></div></div></section>`).join('')+`<div class="cover" id="cover"></div>`;
+const S=[0,1].map(i=>{const el=$('s'+i);return{el,nm:el.querySelector('.nm'),stk:el.querySelector('.stk'),sc:el.querySelector('.sc'),tag:el.querySelector('.tag'),qn:el.querySelector('.qn'),pr:el.querySelector('.prompt'),fig:el.querySelector('.fig'),sv:el.querySelector('.sv'),op:el.querySelector('.opts')}});
+const cover=$('cover');
+let ac=null;
+function tone(f,d=.12,type='sine',v=.12){if(!cfg.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function newPlayers(){const types=Object.keys(cfg.types).filter(k=>cfg.types[k]),base=Date.now()%1e9;
+  P=[0,1].map(i=>({score:0,streak:0,best:0,right:0,tries:0,miss:[],qi:0,seq:buildSeq(base+i*7919,types),lock:false,tm:null}))}
+function showQ(i){const p=P[i],q=p.seq[p.qi%p.seq.length],s=S[i];
+  s.tag.textContent=TYPES[q.t];s.qn.textContent='Question '+(p.qi+1);s.pr.textContent=q.p;s.sv.innerHTML=q.art;
+  s.fig.querySelectorAll('.pop,.fbk').forEach(e=>e.remove());
+  s.op.className='opts'+(q.o.length===3?' three':'');
+  s.op.innerHTML=q.o.map((o,k)=>`<button class="ob" data-k="${k}"><span class="k">${KEYS[i][k]}</span><span>${o.m}${o.s?`<small>${o.s}</small>`:''}</span></button>`).join('');
+  p.lock=false}
+function hud(i){const p=P[i],s=S[i];s.nm.textContent=cfg.names[i];s.sc.textContent=p.score;s.stk.textContent=p.streak>=3?`Streak ${p.streak} · +50`:p.streak?`Streak ${p.streak}`:'';s.stk.className='stk'+(p.streak>=3?' hot':'')}
+function answer(i,k){const p=P[i];if(phase!=='play'||p.lock)return;const q=p.seq[p.qi%p.seq.length];if(k>=q.o.length)return;
+  p.lock=true;p.tries++;const s=S[i],btn=s.op.children;[...btn].forEach(b=>b.disabled=true);
+  if(k===q.ans){p.streak++;p.best=Math.max(p.best,p.streak);p.right++;const pts=100+(p.streak>=3?50:0);p.score+=pts;
+    btn[k].classList.add('ok');const d=document.createElement('div');d.className='pop';d.textContent='+'+pts;s.fig.append(d);
+    s.sc.classList.remove('bump');void s.sc.offsetWidth;s.sc.classList.add('bump');tone(i?784:659,.1);setTimeout(()=>tone(i?1046:880,.12),70);
+    hud(i);p.tm=setTimeout(()=>{p.qi++;showQ(i)},420)}
+  else{p.streak=0;btn[k].classList.add('no');btn[q.ans].classList.add('ok');p.miss.push({p:q.p,a:q.o[q.ans].m});
+    const d=document.createElement('div');d.className='fbk';d.innerHTML='<b>Not quite.</b>';d.append(q.w);d.append(document.createElement('i'));s.fig.append(d);
+    s.el.querySelector('.qb').animate?.([{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'none'}],{duration:260});
+    tone(150,.22,'square',.06);hud(i);p.tm=setTimeout(()=>{p.qi++;showQ(i)},2400)}}
+arena.addEventListener('click',e=>{const b=e.target.closest('.ob');if(!b)return;const i=+b.closest('.side').id.slice(1);answer(i,+b.dataset.k)});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;for(let i=0;i<2;i++){const k=KEYS[i].indexOf(e.key);if(k>=0){answer(i,k);return}}
+  if(e.key===' '&&(phase==='play'||phase==='paused')){e.preventDefault();togglePause()}});
+const clock=$('clock');
+function drawClock(){const s=Math.ceil(left/1000);clock.textContent=s;clock.classList.toggle('low',phase==='play'&&s<=10)}
+function run(){clearInterval(tick);tick=setInterval(()=>{if(phase!=='play')return;left=Math.max(0,endAt-Date.now());drawClock();if(left<=0)finish()},100)}
+function setup(){phase='setup';clearInterval(tick);P.forEach(p=>clearTimeout(p.tm));newPlayers();[0,1].forEach(i=>{showQ(i);hud(i)});left=cfg.len*1000;drawClock();$('pauseB').hidden=true;
+  cover.hidden=false;
+  cover.innerHTML=`<form class="card" id="setF"><h2>Newton's Laws Duel</h2><p>Two players race on one screen. Each side gets its own questions, so no peeking helps. Right answers score 100, and a streak of 3 or more adds 50. A wrong answer freezes your side for 2 seconds.</p>
+  <div class="names"><label style="--pc:var(--p1)">Left player<input id="n0" maxlength="16" value=""></label><label style="--pc:var(--p2)">Right player<input id="n1" maxlength="16" value=""></label></div>
+  <div class="row"><span>Round length</span>${[60,90,120].map(v=>`<button type="button" class="chip" data-len="${v}" aria-pressed="${cfg.len===v}">${v} s</button>`).join('')}</div>
+  <div class="row"><span>Questions</span>${Object.keys(TYPES).map(k=>`<button type="button" class="chip" data-t="${k}" aria-pressed="${!!cfg.types[k]}">${{law:'Which law?',calc:'F = ma math',pair:'Force pairs',fbd:'FBD → motion'}[k]}</button>`).join('')}</div>
+  <button class="big" type="submit">Start</button><p class="hint">Tap your own side. On a keyboard, the left player uses 1–4 and the right player uses 7–0. Space pauses.</p></form>`;
+  $('n0').value=cfg.names[0];$('n1').value=cfg.names[1];
+  cover.querySelectorAll('[data-len]').forEach(b=>b.onclick=()=>{cfg.len=+b.dataset.len;cover.querySelectorAll('[data-len]').forEach(x=>x.setAttribute('aria-pressed',x===b));left=cfg.len*1000;drawClock()});
+  cover.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;if(cfg.types[k]&&Object.values(cfg.types).filter(Boolean).length===1)return;cfg.types[k]=cfg.types[k]?0:1;b.setAttribute('aria-pressed',!!cfg.types[k])});
+  $('setF').onsubmit=e=>{e.preventDefault();cfg.names=[0,1].map(i=>$('n'+i).value.trim()||`Player ${i+1}`);save();countdown()}}
+function countdown(){newPlayers();[0,1].forEach(i=>{showQ(i);hud(i)});left=cfg.len*1000;drawClock();phase='count';tone(1,.01);
+  let n=3;const step=()=>{if(phase!=='count')return;if(n===0){cover.hidden=true;phase='play';endAt=Date.now()+left;$('pauseB').hidden=false;$('pauseB').textContent='Pause';tone(1046,.25);run();return}
+    cover.innerHTML=`<div class="count">${n}</div>`;tone(523,.12);n--;setTimeout(step,800)};cover.hidden=false;step()}
+function togglePause(){if(phase==='play'){phase='paused';left=Math.max(0,endAt-Date.now());$('pauseB').textContent='Resume';cover.hidden=false;
+    cover.innerHTML=`<div class="card" style="width:min(420px,100%);text-align:center"><h2>Paused</h2><p>${Math.ceil(left/1000)} seconds left.</p><div class="btns"><button class="big" id="resB">Resume</button><button class="big alt" id="endB">End round</button></div></div>`;
+    $('resB').onclick=togglePause;$('endB').onclick=finish}
+  else if(phase==='paused'){phase='play';endAt=Date.now()+left;$('pauseB').textContent='Pause';cover.hidden=true}}
+function finish(){if(phase==='over')return;phase='over';left=0;drawClock();clearInterval(tick);P.forEach(p=>{clearTimeout(p.tm);p.lock=true});$('pauseB').hidden=true;
+  const [a,b]=P,tie=a.score===b.score,w=a.score>b.score?0:1;tone(523,.15);setTimeout(()=>tone(659,.15),150);setTimeout(()=>tone(784,.3),300);
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  cover.hidden=false;
+  cover.innerHTML=`<div class="card"><h2 style="color:${tie?'var(--ink)':`var(--p${w+1})`}">${tie?"It's a tie!":esc(cfg.names[w])+' wins!'}</h2>
+  <div class="res">${P.map((p,i)=>`<div style="--pc:var(--p${i+1})"><h3>${esc(cfg.names[i])}</h3><div class="pts">${p.score}</div><div class="st">${p.right} of ${p.tries} correct · best streak ${p.best}</div>
+  <ul>${p.miss.length?p.miss.slice(-4).map(m=>`<li>${esc(m.p)}<br><b>→ ${esc(m.a)}</b></li>`).join(''):'<li>No misses. Flawless!</li>'}</ul></div>`).join('')}</div>
+  <div class="btns"><button class="big" id="reB">Rematch</button><button class="big alt" id="stB">Change settings</button></div></div>`;
+  $('reB').onclick=countdown;$('stB').onclick=setup}
+$('pauseB').onclick=togglePause;
+$('newB').onclick=()=>{P.forEach(p=>clearTimeout(p.tm));setup()};
+const sndB=$('sndB');const drawSnd=()=>{sndB.textContent=cfg.snd?'Sound on':'Sound off';sndB.setAttribute('aria-pressed',!!cfg.snd)};
+sndB.onclick=()=>{cfg.snd=cfg.snd?0:1;save();drawSnd()};
+function start(d){if(d&&d.cfg)cfg={...cfg,...d.cfg};drawSnd();setup()}
+window.claude?.hot?.snapshot?.(()=>({cfg}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
